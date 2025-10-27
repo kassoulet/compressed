@@ -1,0 +1,20 @@
+[package]
+name = "compressed"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+clap = { version = "4.0", features = ["derive"] }
+zstd = "0.13"
+console = "0.15"
+indicatif = { version = "0.17", features = ["tokio"] }
+thiserror = "1.0"
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+rand = "0.8"
+
+[dev-dependencies]
+tempfile = "3.0"
+rand = "0.8"
