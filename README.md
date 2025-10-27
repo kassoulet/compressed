@@ -5,13 +5,13 @@ Compressed is a Rust command-line tool for analyzing file compressibility and en
 ## Features
 
 - Calculate entropy of files to measure randomness
-- Test compression ratios at different zstd compression levels
+- Test compression ratio at zstd compression level 6
 - Detect common compressed file formats (gzip, zip, bz2, xz)
-- Progress bar visualization during analysis
 - JSON output option for integration with other tools
-- Support for large files through sampling
+- Support for large files through sampling (single 4KB block from the middle of the file)
 - Process multiple files in a single command
 - Single-line output format for easy parsing
+- Color-coded output for quick visual assessment
 
 ## Installation
 
@@ -54,22 +54,24 @@ cargo run -- --json path/to/your/file.txt
 
 ## Output
 
-The tool provides the following information for each file:
-- File path
-- Entropy (in bits per byte) - measures randomness in the data
-- Compression ratios at different levels:
-  - Min: Compression ratio at level 1 (fastest)
-  - Mid: Compression ratio at level 6 (balanced)
-  - Max: Compression ratio at level 19 (best compression)
-- Detected compression format (if the `--detect-compression` flag is used)
+The tool provides a single line of output for each file in the format:
+`{marker} {entropy} {compressability} {filename} {detected format}`
 
-Results are displayed on a single line per file in the format:
-"File: [path], Entropy: [value] bits/byte, Compression Ratios - Min: [ratio], Mid: [ratio], Max: [ratio](, Detected Format: [format])"
+Where:
+- `{marker}`: A check-mark (✓) if the file is already compressed (compression ratio >= 0.9) or a dash (-) if compressible (compression ratio < 0.9)
+- `{entropy}`: Entropy formatted to one decimal place (x.y format, e.g., 3.9)
+- `{compressability}`: Compression ratio as percentage (xx% format, right-aligned in 3 chars, e.g., " 99%", "  2%")
+- `{filename}`: The name of the file being analyzed
+- `{detected format}`: Detected compression format or empty string if no format is detected
+
+The output uses color coding for quick visual assessment:
+- For compressed files (ratio >= 0.9): The marker, entropy, and compressibility are shown in green
+- For compressible files (ratio < 0.9): The marker is shown in red, while numbers remain in normal color
 
 ### Understanding the Results
 
 - **Entropy**: Higher entropy indicates more randomness in the data, which typically means less compressibility. Lower entropy indicates more repetitive patterns, which can be compressed more effectively.
-- **Compression Ratios**: Values less than 1.0 indicate compression (the compressed file is smaller than the original), while values greater than 1.0 indicate that the file expanded during compression. The closer to 0, the better the compression.
+- **Compression Ratio**: Values less than 1.0 indicate compression (the compressed file is smaller than the original), while values greater than 1.0 indicate that the file expanded during compression. The closer to 0, the better the compression.
 
 ## Project Structure
 
@@ -90,10 +92,21 @@ src/
 
 - `clap`: For command-line argument parsing
 - `zstd`: For compression algorithms
-- `console`: For modern terminal interface
-- `indicatif`: For progress indicators
+- `console`: For modern terminal interface and colors
 - `serde`/`serde_json`: For serialization
 - `thiserror`: For error handling
+- `rand`: For random operations during testing
+
+## Performance
+
+- Maximum 10 seconds execution time regardless of file size
+- Memory usage under 200MB
+- Single 4KB block sampled from the middle of the file for analysis
+
+## Testing
+
+- Minimum 90% code coverage with unit, integration, and contract tests
+- Test with both highly compressible and incompressible data
 
 ## License
 
