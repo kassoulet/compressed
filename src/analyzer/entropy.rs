@@ -15,14 +15,14 @@ pub fn calculate_entropy(data: &[u8]) -> f64 {
     // Calculate entropy using Shannon entropy formula
     let mut entropy = 0.0;
     let data_len = data.len() as f64;
-    
+
     for &count in frequency_map.values() {
         let probability = count as f64 / data_len;
         if probability > 0.0 {
             entropy -= probability * probability.log2();
         }
     }
-    
+
     entropy
 }
 
@@ -36,12 +36,12 @@ mod tests {
         let data = b"AAAAAAAAAAAAAAAAAAAA"; // All same characters
         let entropy = calculate_entropy(data);
         assert!(entropy < 1.0); // Should be very low entropy
-        
+
         // Test with random-looking data
         let data = b"ABCDEFGH"; // Different characters
         let entropy = calculate_entropy(data);
         assert!(entropy > 2.0); // Should be higher entropy
-        
+
         // Test with empty data
         let data = b"";
         let entropy = calculate_entropy(data);

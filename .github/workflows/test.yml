@@ -41,9 +41,3 @@ jobs:
         rustup component add llvm-tools-preview
         cargo install cargo-tarpaulin
         cargo tarpaulin --verbose --workspace --out Xml
-          
-    - name: Upload to codecov.io
-      uses: codecov/codecov-action@v3
-      with:
-        file: ./cobertura.xml
-        fail_ci_if_error: true

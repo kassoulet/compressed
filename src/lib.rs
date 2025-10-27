@@ -1,8 +1,8 @@
 //! Compressible library for analyzing file compressibility and entropy
 
+use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use thiserror::Error;
-use serde::{Deserialize, Serialize};
 
 pub mod analyzer;
 pub mod detector;

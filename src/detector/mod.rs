@@ -1,7 +1,7 @@
 // src/detector/mod.rs
 pub mod signatures;
 
-use crate::{CompressionFormat, CompressionError};
+use crate::{CompressionError, CompressionFormat};
 use std::path::PathBuf;
 
 pub struct Detector;

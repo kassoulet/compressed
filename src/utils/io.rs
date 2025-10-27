@@ -9,6 +9,6 @@ pub fn read_file_to_end(path: &PathBuf) -> Result<Vec<u8>, CompressionError> {
     let mut reader = BufReader::new(file);
     let mut buffer = Vec::new();
     reader.read_to_end(&mut buffer)?;
-    
+
     Ok(buffer)
 }
