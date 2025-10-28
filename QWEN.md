@@ -1,6 +1,6 @@
 # compressed Development Guidelines
 
-Auto-generated from all feature plans. Last updated: 2025-10-25
+Auto-generated from all feature plans. Last updated: 2025-10-28
 
 ## Active Technologies
 - Rust 1.75 or later + zstd compression library, entropy calculation library, file I/O utilities, clap for CLI parsing (001-file-compression-check-with-zstd)
@@ -18,7 +18,7 @@ tests/
 
 ## Commands
 
-cargo test [ONLY COMMANDS FOR ACTIVE TECHNOLOGIES][ONLY COMMANDS FOR ACTIVE TECHNOLOGIES] cargo clippy
+cargo test cargo clippy cargo tarpaulin
 
 ## Code Style
 
@@ -34,6 +34,9 @@ Rust 1.75 or later: Follow standard conventions
 - Corrected logic: checkmark (✓) indicates file is already compressed (compression ratio >= 0.9)
 - Renamed tool from "compressible" to "compressed"
 - Removed progress bar functionality
+- Achieved 91.55% code coverage (exceeding 90% requirement)
+- Added comprehensive unit and integration tests (41 total tests)
+- Added documentation updates with coverage information
 
 <!-- MANUAL ADDITIONS START -->
 ## Manual Additions
