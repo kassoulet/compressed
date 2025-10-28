@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 #[derive(Parser)]
 #[command(author, version, about, long_about = None)]
-struct Args {
+pub struct Args {
     /// Paths to the files to analyze
     #[arg(value_parser)]
     file_paths: Vec<PathBuf>,
@@ -30,7 +30,7 @@ fn main() {
     }
 }
 
-fn run_analysis(args: Args) -> Result<(), compressed::CompressionError> {
+pub fn run_analysis(args: Args) -> Result<(), compressed::CompressionError> {
     // Process each file
     for file_path in &args.file_paths {
         // Perform file analysis
@@ -53,13 +53,13 @@ fn run_analysis(args: Args) -> Result<(), compressed::CompressionError> {
     Ok(())
 }
 
-fn output_json(analysis: &compressed::FileAnalysis) -> Result<(), std::io::Error> {
+pub fn output_json(analysis: &compressed::FileAnalysis) -> Result<(), std::io::Error> {
     let output = serde_json::to_string_pretty(analysis)?;
     println!("{}", output);
     Ok(())
 }
 
-fn output_text(analysis: &compressed::FileAnalysis) -> Result<(), std::io::Error> {
+pub fn output_text(analysis: &compressed::FileAnalysis) -> Result<(), std::io::Error> {
     // Determine if the file is already compressed based on the compression ratio
     let is_already_compressed = analysis.compression_ratios.mid >= 0.9; // If compression ratio is >= 0.9, likely already compressed
 
@@ -120,4 +120,146 @@ fn output_text(analysis: &compressed::FileAnalysis) -> Result<(), std::io::Error
     );
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use tempfile::NamedTempFile;
+
+    #[test]
+    fn test_output_text_compressed_file() {
+        // Create a mock FileAnalysis with high compression ratio (compressed file)
+        let mut temp_file = NamedTempFile::new().unwrap();
+        temp_file.write_all(b"test content").unwrap();
+
+        let analysis = compressed::FileAnalysis {
+            path: temp_file.path().to_path_buf(),
+            entropy: 5.0,
+            compression_ratios: compressed::CompressionRatios::new(0.1, 0.95, 0.2), // High mid compression ratio
+            detected_format: None,
+        };
+
+        // Test that this doesn't panic and produces output
+        assert!(output_text(&analysis).is_ok());
+    }
+
+    #[test]
+    fn test_output_text_compressible_file() {
+        // Create a mock FileAnalysis with low compression ratio (compressible file)
+        let mut temp_file = NamedTempFile::new().unwrap();
+        temp_file.write_all(b"test content").unwrap();
+
+        let analysis = compressed::FileAnalysis {
+            path: temp_file.path().to_path_buf(),
+            entropy: 3.0,
+            compression_ratios: compressed::CompressionRatios::new(0.9, 0.5, 0.8), // Low mid compression ratio
+            detected_format: None,
+        };
+
+        // Test that this doesn't panic and produces output
+        assert!(output_text(&analysis).is_ok());
+    }
+
+    #[test]
+    fn test_output_text_with_detected_format() {
+        // Create a mock FileAnalysis with detected format
+        let mut temp_file = NamedTempFile::new().unwrap();
+        temp_file.write_all(b"test content").unwrap();
+
+        let analysis = compressed::FileAnalysis {
+            path: temp_file.path().to_path_buf(),
+            entropy: 2.5,
+            compression_ratios: compressed::CompressionRatios::new(0.9, 0.95, 0.8),
+            detected_format: Some(compressed::CompressionFormat::Gzip),
+        };
+
+        // Test that this doesn't panic and produces output
+        assert!(output_text(&analysis).is_ok());
+    }
+
+    #[test]
+    fn test_output_json() {
+        // Create a mock FileAnalysis
+        let mut temp_file = NamedTempFile::new().unwrap();
+        temp_file.write_all(b"test content").unwrap();
+
+        let analysis = compressed::FileAnalysis {
+            path: temp_file.path().to_path_buf(),
+            entropy: 4.2,
+            compression_ratios: compressed::CompressionRatios::new(0.8, 0.7, 0.6),
+            detected_format: Some(compressed::CompressionFormat::Zip),
+        };
+
+        // Test that JSON output doesn't panic
+        assert!(output_json(&analysis).is_ok());
+    }
+
+    #[test]
+    fn test_run_analysis_with_json_output() {
+        // Create a test file
+        let mut temp_file = NamedTempFile::new().unwrap();
+        temp_file.write_all(b"test content").unwrap();
+        temp_file.flush().unwrap();
+
+        // Create args with JSON output
+        let args = Args {
+            file_paths: vec![temp_file.path().to_path_buf()],
+            detect_compression: false,
+            json: true,
+        };
+
+        // Test that run_analysis doesn't panic
+        assert!(run_analysis(args).is_ok());
+    }
+
+    #[test]
+    fn test_run_analysis_with_text_output() {
+        // Create a test file
+        let mut temp_file = NamedTempFile::new().unwrap();
+        temp_file.write_all(b"test content").unwrap();
+        temp_file.flush().unwrap();
+
+        // Create args with text output
+        let args = Args {
+            file_paths: vec![temp_file.path().to_path_buf()],
+            detect_compression: false,
+            json: false,
+        };
+
+        // Test that run_analysis doesn't panic
+        assert!(run_analysis(args).is_ok());
+    }
+
+    #[test]
+    fn test_run_analysis_with_compression_detection() {
+        // Create a test file
+        let mut temp_file = NamedTempFile::new().unwrap();
+        temp_file.write_all(b"test content").unwrap();
+        temp_file.flush().unwrap();
+
+        // Create args with compression detection
+        let args = Args {
+            file_paths: vec![temp_file.path().to_path_buf()],
+            detect_compression: true,
+            json: false,
+        };
+
+        // Test that run_analysis doesn't panic
+        assert!(run_analysis(args).is_ok());
+    }
+
+    #[test]
+    fn test_run_analysis_with_nonexistent_file() {
+        // Create args with a nonexistent file
+        let args = Args {
+            file_paths: vec![PathBuf::from("/non/existent/file.txt")],
+            detect_compression: false,
+            json: false,
+        };
+
+        // Test that run_analysis returns an error for nonexistent file
+        assert!(run_analysis(args).is_err());
+    }
 }

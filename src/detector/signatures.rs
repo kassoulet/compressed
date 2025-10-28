@@ -117,4 +117,31 @@ mod tests {
         let result = detect_format_by_signature(&temp_file.path().to_path_buf()).unwrap();
         assert!(result.is_none());
     }
+
+    #[test]
+    fn test_short_file() {
+        // Create a file with less than 2 bytes
+        let mut temp_file = ::tempfile::NamedTempFile::new().unwrap();
+        temp_file.write_all(b"A").unwrap();
+        temp_file.flush().unwrap();
+
+        let result = detect_format_by_signature(&temp_file.path().to_path_buf()).unwrap();
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn test_empty_file() {
+        // Create an empty file
+        let temp_file = ::tempfile::NamedTempFile::new().unwrap();
+
+        let result = detect_format_by_signature(&temp_file.path().to_path_buf()).unwrap();
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn test_nonexistent_file() {
+        let nonexistent_path = PathBuf::from("/non/existent/file.txt");
+        let result = detect_format_by_signature(&nonexistent_path);
+        assert!(result.is_err());
+    }
 }

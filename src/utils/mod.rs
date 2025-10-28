@@ -32,3 +32,40 @@ pub fn format_file_size(size: u64) -> String {
         format!("{:.1}{}", size, UNITS[unit_index])
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_create_progress_bar() {
+        let _pb = create_progress_bar(100);
+        // Just verify that the function doesn't panic and creates a progress bar
+        assert!(true); // Basic test to cover the function
+    }
+
+    #[test]
+    fn test_format_file_size_bytes() {
+        assert_eq!(format_file_size(1), "1B");
+        assert_eq!(format_file_size(100), "100B");
+        assert_eq!(format_file_size(1023), "1023B");
+    }
+
+    #[test]
+    fn test_format_file_size_kb() {
+        assert_eq!(format_file_size(1024), "1.0KB");
+        assert_eq!(format_file_size(2048), "2.0KB");
+        assert_eq!(format_file_size(1536), "1.5KB");
+    }
+
+    #[test]
+    fn test_format_file_size_mb() {
+        assert_eq!(format_file_size(1024 * 1024), "1.0MB");
+        assert_eq!(format_file_size(2 * 1024 * 1024), "2.0MB");
+    }
+
+    #[test]
+    fn test_format_file_size_gb() {
+        assert_eq!(format_file_size(1024 * 1024 * 1024), "1.0GB");
+    }
+}

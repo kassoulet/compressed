@@ -136,3 +136,56 @@ fn test_incompressible_file() {
         output_str
     );
 }
+
+#[test]
+fn test_detect_compression_flag() {
+    // Create a temporary file
+    let mut temp_file = NamedTempFile::new().unwrap();
+    temp_file.write_all(b"Sample content").unwrap();
+    temp_file.flush().unwrap();
+
+    // Run the compressed tool with the --detect-compression flag
+    let output = Command::new("cargo")
+        .args([
+            "run",
+            "--",
+            "--detect-compression",
+            temp_file.path().to_str().unwrap(),
+        ])
+        .output()
+        .expect("Failed to execute compressed tool with detect-compression flag");
+
+    assert!(output.status.success());
+}
+
+#[test]
+fn test_json_format_output() {
+    // Create a temporary file
+    let mut temp_file = NamedTempFile::new().unwrap();
+    temp_file.write_all(b"Sample content").unwrap();
+    temp_file.flush().unwrap();
+
+    // Run the compressed tool with the --json flag
+    let output = Command::new("cargo")
+        .args(["run", "--", "--json", temp_file.path().to_str().unwrap()])
+        .output()
+        .expect("Failed to execute compressed tool with json flag");
+
+    assert!(output.status.success());
+
+    // The output should be valid JSON
+    let output_str = String::from_utf8(output.stdout).unwrap();
+    assert!(serde_json::from_str::<serde_json::Value>(&output_str).is_ok());
+}
+
+#[test]
+fn test_main_function_direct() {
+    // Test the main function with a nonexistent file
+    let output = Command::new("cargo")
+        .args(["run", "--", "/non/existent/file.txt"])
+        .output()
+        .expect("Failed to execute compressed tool");
+
+    // This should fail because the file doesn't exist
+    assert!(!output.status.success());
+}

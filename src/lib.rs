@@ -67,3 +67,56 @@ impl FileAnalysis {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_compression_ratios_new() {
+        let ratios = CompressionRatios::new(0.1, 0.5, 0.9);
+        assert_eq!(ratios.min, 0.1);
+        assert_eq!(ratios.mid, 0.5);
+        assert_eq!(ratios.max, 0.9);
+    }
+
+    #[test]
+    fn test_file_analysis_new() {
+        let path = PathBuf::from("/test/path.txt");
+        let analysis = FileAnalysis::new(path.clone());
+
+        assert_eq!(analysis.path, path);
+        assert_eq!(analysis.entropy, 0.0);
+        assert_eq!(analysis.compression_ratios.min, 0.0);
+        assert_eq!(analysis.compression_ratios.mid, 0.0);
+        assert_eq!(analysis.compression_ratios.max, 0.0);
+        assert!(analysis.detected_format.is_none());
+    }
+
+    #[test]
+    fn test_compression_error_io_error() {
+        let io_error = std::io::Error::new(std::io::ErrorKind::NotFound, "File not found");
+        let compression_error = CompressionError::IoError(io_error);
+
+        assert!(matches!(compression_error, CompressionError::IoError(_)));
+    }
+
+    #[test]
+    fn test_compression_error_zstd_error() {
+        let zstd_error: Box<dyn std::error::Error + Send + Sync> =
+            Box::new(std::io::Error::new(std::io::ErrorKind::Other, "Zstd error"));
+        let compression_error = CompressionError::ZstdError(zstd_error);
+
+        assert!(matches!(compression_error, CompressionError::ZstdError(_)));
+    }
+
+    #[test]
+    fn test_compression_error_file_not_found() {
+        let compression_error = CompressionError::FileNotFoundError("test.txt".to_string());
+
+        assert!(matches!(
+            compression_error,
+            CompressionError::FileNotFoundError(_)
+        ));
+    }
+}

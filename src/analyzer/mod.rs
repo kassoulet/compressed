@@ -27,3 +27,30 @@ impl Analyzer {
         Ok(analysis)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use tempfile::NamedTempFile;
+
+    #[test]
+    fn test_analyzer_analyze_file() {
+        // Create a test file with some content
+        let mut temp_file = NamedTempFile::new().unwrap();
+        temp_file
+            .write_all(b"This is some content for testing the analyzer")
+            .unwrap();
+        temp_file.flush().unwrap();
+
+        let result = Analyzer::analyze_file(temp_file.path().to_path_buf());
+        assert!(result.is_ok());
+
+        let analysis = result.unwrap();
+        assert_eq!(analysis.path, temp_file.path());
+        assert!(analysis.entropy >= 0.0);
+        assert!(analysis.compression_ratios.min >= 0.0);
+        assert!(analysis.compression_ratios.mid >= 0.0);
+        assert!(analysis.compression_ratios.max >= 0.0);
+    }
+}
