@@ -1,10 +1,12 @@
 // src/analyzer/sampling.rs
+use crate::utils::io::validate_regular_file;
 use crate::CompressionError;
 use std::fs::File;
 use std::io::{BufReader, Read, Seek, SeekFrom};
 use std::path::PathBuf;
 
 pub fn sample_file(path: &PathBuf, _sample_size: usize) -> Result<Vec<u8>, CompressionError> {
+    validate_regular_file(path)?;
     let file = File::open(path)?;
     let mut reader = BufReader::new(file);
 

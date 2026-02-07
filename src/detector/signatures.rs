@@ -1,4 +1,5 @@
 // src/detector/signatures.rs
+use crate::utils::io::validate_regular_file;
 use crate::{CompressionError, CompressionFormat};
 use std::fs::File;
 use std::io::Read;
@@ -7,6 +8,7 @@ use std::path::PathBuf;
 pub fn detect_format_by_signature(
     path: &PathBuf,
 ) -> Result<Option<CompressionFormat>, CompressionError> {
+    validate_regular_file(path)?;
     let mut file = File::open(path)?;
 
     // Read the first 10 bytes to check for magic numbers
