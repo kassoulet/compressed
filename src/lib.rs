@@ -16,6 +16,8 @@ pub enum CompressionError {
     ZstdError(#[from] Box<dyn std::error::Error + Send + Sync>),
     #[error("File not found: {0}")]
     FileNotFoundError(String),
+    #[error("Not a regular file: {0}")]
+    NotARegularFile(String),
 }
 
 /// Represents the result of analyzing a file sample
@@ -104,7 +106,7 @@ mod tests {
     #[test]
     fn test_compression_error_zstd_error() {
         let zstd_error: Box<dyn std::error::Error + Send + Sync> =
-            Box::new(std::io::Error::new(std::io::ErrorKind::Other, "Zstd error"));
+            Box::new(std::io::Error::other("Zstd error"));
         let compression_error = CompressionError::ZstdError(zstd_error);
 
         assert!(matches!(compression_error, CompressionError::ZstdError(_)));
@@ -117,6 +119,16 @@ mod tests {
         assert!(matches!(
             compression_error,
             CompressionError::FileNotFoundError(_)
+        ));
+    }
+
+    #[test]
+    fn test_compression_error_not_a_regular_file() {
+        let compression_error = CompressionError::NotARegularFile("test_dir".to_string());
+
+        assert!(matches!(
+            compression_error,
+            CompressionError::NotARegularFile(_)
         ));
     }
 }

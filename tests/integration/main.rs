@@ -189,3 +189,17 @@ fn test_main_function_direct() {
     // This should fail because the file doesn't exist
     assert!(!output.status.success());
 }
+
+#[test]
+fn test_directory_input() {
+    let temp_dir = tempfile::tempdir().unwrap();
+    let output = Command::new("cargo")
+        .args(["run", "--", temp_dir.path().to_str().unwrap()])
+        .output()
+        .expect("Failed to execute compressed tool");
+
+    // This should fail because it's a directory
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("Not a regular file"));
+}

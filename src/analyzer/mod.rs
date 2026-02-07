@@ -3,6 +3,7 @@ pub mod compression;
 pub mod entropy;
 pub mod sampling;
 
+use crate::utils::io::validate_regular_file;
 use crate::{CompressionError, FileAnalysis};
 use std::path::PathBuf;
 
@@ -10,6 +11,9 @@ pub struct Analyzer;
 
 impl Analyzer {
     pub fn analyze_file(path: PathBuf) -> Result<FileAnalysis, CompressionError> {
+        // Validate that it's a regular file
+        validate_regular_file(&path)?;
+
         // Sample the file (using 10MB max sample size)
         let sample = sampling::sample_file(&path, 10 * 1024 * 1024)?; // 10MB cap for sampling
 

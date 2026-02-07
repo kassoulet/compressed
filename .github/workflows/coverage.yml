@@ -26,4 +26,4 @@ jobs:
       
     - name: Run tests with coverage
       run: |
-        cargo tarpaulin --verbose --workspace --out Xml --minimum-coverage 90.0
+        cargo tarpaulin --verbose --workspace --out Xml --fail-under 90
