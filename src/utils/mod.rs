@@ -41,7 +41,6 @@ mod tests {
     fn test_create_progress_bar() {
         let _pb = create_progress_bar(100);
         // Just verify that the function doesn't panic and creates a progress bar
-        assert!(true); // Basic test to cover the function
     }
 
     #[test]
